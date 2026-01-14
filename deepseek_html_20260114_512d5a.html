@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek List Kehadiran Bulutangkis PMI SMR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #ffcc00;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .date-section {
+            background-color: #f0f7ff;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e1e8f0;
+        }
+        
+        .date-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2a5298;
+        }
+        
+        .attendance-summary {
+            background-color: #2a5298;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .attendance-list {
+            padding: 25px 30px;
+        }
+        
+        .player-row {
+            display: flex;
+            align-items: center;
+            padding: 18px 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        .player-row:hover {
+            background-color: #f9fbff;
+        }
+        
+        .player-number {
+            background-color: #2a5298;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .player-name {
+            flex-grow: 1;
+            font-size: 1.3rem;
+            font-weight: 500;
+            min-width: 150px;
+        }
+        
+        .attendance-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .attendance-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .present-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .present-btn:hover {
+            background-color: #3d8b40;
+        }
+        
+        .present-btn.active {
+            background-color: #2e7d32;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .absent-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .absent-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .absent-btn.active {
+            background-color: #c62828;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .attendance-status {
+            width: 100px;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+        
+        .status-present {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-absent {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        .status-none {
+            background-color: #f5f5f5;
+            color: #757575;
+        }
+        
+        .reason-container {
+            flex-grow: 1;
+            margin-left: 20px;
+            display: none;
+        }
+        
+        .reason-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .reason-input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        .reason-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .auto-save-notice {
+            text-align: center;
+            padding: 15px;
+            background-color: #f8fafd;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #e1e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .auto-save-notice i {
+            color: #4CAF50;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            background-color: #f8fafd;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .date-section {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .player-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                position: relative;
+                padding-bottom: 25px;
+            }
+            
+            .player-name {
+                width: 100%;
+            }
+            
+            .attendance-controls {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .reason-container {
+                width: 100%;
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            
+            .attendance-status {
+                position: absolute;
+                top: 20px;
+                right: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .attendance-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .attendance-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .attendance-status {
+                position: static;
+                align-self: flex-start;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-table-tennis"></i> Cek List Kehadiran Bulutangkis</h1>
+            <p class="subtitle">PMI SMR - Pertemuan Rutin Latihan</p>
+        </header>
+        
+        <div class="date-section">
+            <div class="date-display" id="currentDate"></div>
+            <div class="attendance-summary">
+                Hadir: <span id="presentCount">0</span> | Tidak Hadir: <span id="absentCount">0</span> | Total: <span id="totalCount">11</span>
+            </div>
+        </div>
+        
+        <div class="attendance-list" id="attendanceList">
+            <!-- Daftar pemain akan diisi oleh JavaScript -->
+        </div>
+        
+        <div class="auto-save-notice">
+            <i class="fas fa-save"></i> Data otomatis tersimpan di browser Anda
+        </div>
+        
+        <footer>
+            <p>PMI SMR - Bulutangkis &copy; <span id="currentYear"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Daftar pemain
+        const players = [
+            "fendi", 
+            "ragil", 
+            "sudarmin", 
+            "mispiannur", 
+            "septiadi", 
+            "imam", 
+            "wardani", 
+            "herbayu", 
+            "abriansyah", 
+            "panca", 
+            "ridlo"
+        ];
+        
+        // Data kehadiran
+        let attendanceData = {};
+        
+        // Format nama untuk tampilan
+        function formatName(name) {
+            return name.charAt(0).toUpperCase() + name.slice(1);
+        }
+        
+        // Update tanggal
+        function updateDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+            document.getElementById('currentYear').textContent = now.getFullYear();
+        }
+        
+        // Inisialisasi data kehadiran
+        function initAttendanceData() {
+            // Cek jika data sudah tersimpan di localStorage
+            const savedData = localStorage.getItem('pmiBadmintonAttendance');
+            
+            if (savedData) {
+                attendanceData = JSON.parse(savedData);
+                // Pastikan semua pemain ada dalam data
+                players.forEach(player => {
+                    if (!attendanceData.hasOwnProperty(player)) {
+                        attendanceData[player] = { status: null, reason: '' };
+                    }
+                });
+            } else {
+                // Buat data baru
+                players.forEach(player => {
+                    attendanceData[player] = { status: null, reason: '' };
+                });
+            }
+            
+            updateAttendanceDisplay();
+        }
+        
+        // Update tampilan daftar kehadiran
+        function updateAttendanceDisplay() {
+            const attendanceList = document.getElementById('attendanceList');
+            attendanceList.innerHTML = '';
+            
+            // Hitung statistik
+            let presentCount = 0;
+            let absentCount = 0;
+            
+            players.forEach((player, index) => {
+                const data = attendanceData[player];
+                const status = data.status;
+                
+                // Update counters
+                if (status === 'present') presentCount++;
+                else if (status === 'absent') absentCount++;
+                
+                // Buat baris untuk setiap pemain
+                const playerRow = document.createElement('div');
+                playerRow.className = 'player-row';
+                playerRow.id = `player-${player}`;
+                
+                // Tentukan kelas status
+                let statusClass = 'status-none';
+                let statusText = 'Belum Dipilih';
+                
+                if (status === 'present') {
+                    statusClass = 'status-present';
+                    statusText = 'Hadir';
+                } else if (status === 'absent') {
+                    statusClass = 'status-absent';
+                    statusText = 'Tidak Hadir';
+                }
+                
+                playerRow.innerHTML = `
+                    <div class="player-number">${index + 1}</div>
+                    <div class="player-name">${formatName(player)}</div>
+                    <div class="attendance-controls">
+                        <button class="attendance-btn present-btn ${status === 'present' ? 'active' : ''}" 
+                                data-player="${player}" data-status="present">
+                            <i class="fas fa-check-circle"></i> Hadir
+                        </button>
+                        <button class="attendance-btn absent-btn ${status === 'absent' ? 'active' : ''}" 
+                                data-player="${player}" data-status="absent">
+                            <i class="fas fa-times-circle"></i> Tidak Hadir
+                        </button>
+                    </div>
+                    <div class="reason-container" id="reason-${player}">
+                        <label class="reason-label">Alasan tidak hadir:</label>
+                        <input type="text" class="reason-input" 
+                               id="reason-input-${player}" 
+                               placeholder="Masukkan alasan (jika tidak hadir)"
+                               value="${data.reason || ''}">
+                    </div>
+                    <div class="attendance-status ${statusClass}">${statusText}</div>
+                `;
+                
+                attendanceList.appendChild(playerRow);
+                
+                // Tampilkan/sembunyikan input alasan
+                const reasonContainer = document.getElementById(`reason-${player}`);
+                if (status === 'absent') {
+                    reasonContainer.style.display = 'block';
+                } else {
+                    reasonContainer.style.display = 'none';
+                }
+            });
+            
+            // Update counters
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+            document.getElementById('totalCount').textContent = players.length;
+            
+            // Tambahkan event listeners untuk tombol kehadiran
+            document.querySelectorAll('.attendance-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const player = this.getAttribute('data-player');
+                    const status = this.getAttribute('data-status');
+                    
+                    // Update status pemain
+                    attendanceData[player].status = status;
+                    
+                    // Jika status bukan "absent", hapus alasan
+                    if (status !== 'absent') {
+                        attendanceData[player].reason = '';
+                    }
+                    
+                    // Simpan ke localStorage
+                    localStorage.setItem('pmiBadmintonAttendance', JSON.stringify(attendanceData));
+                    
+                    // Update tampilan
+                    updateAttendanceDisplay();
+                });
+            });
+            
+            // Tambahkan event listeners untuk input alasan
+            document.querySelectorAll('.reason-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const player = this.id.replace('reason-input-', '');
+                    attendanceData[player].reason = this.value;
+                    
+                    // Simpan ke localStorage
+                    localStorage.setItem('pmiBadmintonAttendance', JSON.stringify(attendanceData));
+                });
+            });
+        }
+        
+        // Simpan data kehadiran secara otomatis
+        function autoSave() {
+            localStorage.setItem('pmiBadmintonAttendance', JSON.stringify(attendanceData));
+        }
+        
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            initAttendanceData();
+            
+            // Simpan otomatis setiap 30 detik
+            setInterval(autoSave, 30000);
+            
+            // Simpan otomatis saat user meninggalkan halaman
+            window.addEventListener('beforeunload', autoSave);
+        });
+    </script>
+</body>
+</html>
